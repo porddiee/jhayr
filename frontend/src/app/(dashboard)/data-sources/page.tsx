@@ -151,7 +151,7 @@ export default function DataSourcesPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Philippine Data Source & Feed Ingestion"
         description="Ingest social media streams from Facebook, TikTok, and Instagram, map schema attributes, and review deduplication pipelines for Philippine datasets."
@@ -161,24 +161,24 @@ export default function DataSourcesPage() {
       <SampleDataBanner message="Standardized Schema Fields: post_id, platform (Facebook/TikTok/Instagram), content, published_at, topic, likes, comments, shares, views, engagement. Deduplication removes exact content hash collisions across Philippine creator channels." />
 
       {uploadNotice && (
-        <div className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-xs text-emerald-950 space-y-1.5 animate-in fade-in">
-          <div className="flex items-center gap-2 font-bold text-emerald-900">
-            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-            Preprocessing Pipeline Executed Successfully!
+        <div className="rounded-md border border-[#BFE3D3] bg-[#EEF8F3] px-4 py-3 text-xs text-[#16593C] space-y-1">
+          <div className="flex items-center gap-2 font-semibold">
+            <CheckCircle2 className="h-4 w-4 text-[#16865B]" />
+            Preprocessing Pipeline Executed Successfully
           </div>
-          <p className="text-[11px] text-emerald-800">
-            Processed <strong>{formatNumber(uploadNotice.total)}</strong> records. Removed <strong>{uploadNotice.duplicates}</strong> duplicate hashes. Imputed <strong>{uploadNotice.missing}</strong> missing numerical values. <strong>{formatNumber(uploadNotice.valid)}</strong> clean Philippine records normalized and ready for ML models.
+          <p className="text-xs text-[#16593C]">
+            Processed <strong className="font-mono font-semibold">{formatNumber(uploadNotice.total)}</strong> records. Removed <strong className="font-mono font-semibold">{uploadNotice.duplicates}</strong> duplicate hashes. Imputed <strong className="font-mono font-semibold">{uploadNotice.missing}</strong> missing numerical values. <strong className="font-mono font-semibold">{formatNumber(uploadNotice.valid)}</strong> clean Philippine records normalized and ready for ML models.
           </p>
         </div>
       )}
 
       {/* CSV Ingestion & Mapping Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Upload Zone (1 Col) */}
-        <Card className="space-y-4">
+        <Card className="space-y-3">
           <CardHeader>
-            <CardTitle className="text-sm flex items-center gap-2">
-              <UploadCloud className="h-4 w-4 text-brand-400" />
+            <CardTitle className="text-sm font-semibold flex items-center gap-2 text-[#182433]">
+              <UploadCloud className="h-4 w-4 text-[#168C83]" />
               Upload Philippine Social Media CSV
             </CardTitle>
             <CardDescription>
@@ -198,20 +198,20 @@ export default function DataSourcesPage() {
                   setUploadedFileName(e.dataTransfer.files[0].name);
                 }
               }}
-              className={`cursor-pointer flex flex-col items-center justify-center rounded-xl border-2 border-dashed p-6 text-center transition-all ${
+              className={`cursor-pointer flex flex-col items-center justify-center rounded-md border border-dashed p-6 text-center transition-colors ${
                 dragActive
-                  ? "border-sky-500 bg-sky-100/50 scale-[1.01]"
-                  : "border-sky-200 bg-sky-50/40 hover:border-sky-400 hover:bg-sky-50/70"
+                  ? "border-[#168C83] bg-[#EEF6F6]"
+                  : "border-[#CFD6DC] bg-[#F5F7F8]/60 hover:border-[#168C83] hover:bg-[#F5F7F8]"
               }`}
             >
-              <UploadCloud className="h-8 w-8 text-sky-600 mb-2 transition-colors" />
-              <p className="text-xs font-bold text-slate-900">
+              <UploadCloud className="h-6 w-6 text-[#168C83] mb-2" />
+              <p className="text-xs font-semibold text-[#182433]">
                 Click to browse or drag & drop CSV file
               </p>
-              <p className="text-[11px] text-slate-600 font-medium mt-1">
+              <p className="text-[11px] text-[#697586] mt-1">
                 Supports Meta, TikTok, and Instagram Philippine datasets (.csv)
               </p>
-              
+
               <Button
                 variant="outline"
                 size="sm"
@@ -231,76 +231,55 @@ export default function DataSourcesPage() {
 
             {/* Quick Demo Dataset Selector */}
             <div className="space-y-1.5 pt-1">
-              <span className="text-[11px] font-semibold text-slate-600 block">
+              <span className="text-[11px] font-medium text-[#697586] block">
                 Or select pre-loaded Philippine test dataset:
               </span>
               <div className="flex flex-wrap gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setUploadedFileName("ph_facebook_viral.csv");
-                    setSelectedFile(null);
-                  }}
-                  className={`text-[10px] px-2.5 py-1 rounded-md border font-medium transition-colors ${
-                    uploadedFileName === "ph_facebook_viral.csv"
-                      ? "bg-blue-100 border-blue-400 text-blue-900 font-bold shadow-xs"
-                      : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                  }`}
-                >
-                  ph_facebook_viral.csv
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setUploadedFileName("ph_tiktok_trends.csv");
-                    setSelectedFile(null);
-                  }}
-                  className={`text-[10px] px-2.5 py-1 rounded-md border font-medium transition-colors ${
-                    uploadedFileName === "ph_tiktok_trends.csv"
-                      ? "bg-cyan-100 border-cyan-400 text-cyan-900 font-bold shadow-xs"
-                      : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                  }`}
-                >
-                  ph_tiktok_trends.csv
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setUploadedFileName("ph_instagram_reels.csv");
-                    setSelectedFile(null);
-                  }}
-                  className={`text-[10px] px-2.5 py-1 rounded-md border font-medium transition-colors ${
-                    uploadedFileName === "ph_instagram_reels.csv"
-                      ? "bg-pink-100 border-pink-400 text-pink-900 font-bold shadow-xs"
-                      : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                  }`}
-                >
-                  ph_instagram_reels.csv
-                </button>
+                {[
+                  "ph_facebook_viral.csv",
+                  "ph_tiktok_trends.csv",
+                  "ph_instagram_reels.csv",
+                ].map((fname) => (
+                  <button
+                    key={fname}
+                    type="button"
+                    onClick={() => {
+                      setUploadedFileName(fname);
+                      setSelectedFile(null);
+                    }}
+                    className={`text-[11px] font-mono px-2 py-1 rounded border transition-colors ${
+                      uploadedFileName === fname
+                        ? "bg-[#142B45] border-[#142B45] text-white font-medium"
+                        : "bg-white border-[#E5E9ED] text-[#697586] hover:bg-[#F5F7F8] hover:text-[#182433]"
+                    }`}
+                  >
+                    {fname}
+                  </button>
+                ))}
               </div>
             </div>
 
             {uploadedFileName && (
-              <div className="rounded-xl bg-slate-50 p-3 border border-slate-200 flex items-center justify-between text-xs">
+              <div className="rounded-md bg-[#F5F7F8] p-2.5 border border-[#E5E9ED] flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2 truncate">
-                  <FileCheck2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                  <span className="font-semibold text-slate-800 truncate">{uploadedFileName}</span>
+                  <FileCheck2 className="h-4 w-4 text-[#16865B] shrink-0" />
+                  <span className="font-mono font-medium text-[#182433] truncate">{uploadedFileName}</span>
                 </div>
-                <Badge variant="growing">Ready to Clean</Badge>
+                <Badge variant="growing">Ready</Badge>
               </div>
             )}
 
-            <div className="space-y-2 text-xs text-slate-700 font-semibold pt-2 border-t border-slate-200">
+            <div className="space-y-1.5 text-xs text-[#697586] pt-2 border-t border-[#E5E9ED]">
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#16865B]" />
                 <span>SHA-256 duplicate content hashing</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#16865B]" />
                 <span>Taglish slang expansion & cleaning</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#16865B]" />
                 <span>Platform engagement weighting (FB / TikTok / IG)</span>
               </div>
             </div>
@@ -308,47 +287,47 @@ export default function DataSourcesPage() {
         </Card>
 
         {/* Dataset Preview & Schema Mapping (2 Cols) */}
-        <Card className="lg:col-span-2 space-y-4">
+        <Card className="lg:col-span-2 space-y-3">
           <CardHeader>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <CardTitle className="text-sm">Dataset Preview & Column Mapping</CardTitle>
+                <CardTitle className="text-sm font-semibold text-[#182433]">Dataset Preview & Column Mapping</CardTitle>
                 <CardDescription>
                   Map Philippine CSV headers to the standardized Machine Learning schema
                 </CardDescription>
               </div>
-              <Badge variant="azure" className="font-mono text-[10px]">
+              <Badge variant="outline" className="font-mono text-[11px]">
                 Active: {uploadedFileName}
               </Badge>
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
             {/* Table Preview */}
-            <div className="overflow-x-auto rounded-xl border border-slate-200">
-              <table className="w-full text-left text-xs">
+            <div className="overflow-x-auto rounded-md border border-[#E5E9ED]">
+              <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="bg-slate-50 text-slate-700 font-bold uppercase text-[10px] border-b border-slate-200">
+                  <tr className="bg-[#F5F7F8]/80 text-[#697586] font-semibold uppercase tracking-wider text-[11px] border-b border-[#E5E9ED]">
                     <th className="py-2.5 px-3">Post ID</th>
                     <th className="py-2.5 px-3">Platform</th>
                     <th className="py-2.5 px-3">Content Extract (Taglish)</th>
-                    <th className="py-2.5 px-3">Likes</th>
-                    <th className="py-2.5 px-3">Comments</th>
-                    <th className="py-2.5 px-3">Shares</th>
+                    <th className="py-2.5 px-3 text-right">Likes</th>
+                    <th className="py-2.5 px-3 text-right">Comments</th>
+                    <th className="py-2.5 px-3 text-right">Shares</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-slate-800">
+                <tbody className="divide-y divide-[#E5E9ED] text-[#182433]">
                   {previewRows.map((row, idx) => (
-                    <tr key={row.post_id || idx} className="hover:bg-sky-50/50 transition-colors">
-                      <td className="py-2 px-3 font-mono text-[11px] font-bold text-sky-700">{row.post_id}</td>
-                      <td className="py-2 px-3 font-semibold">
-                        <span className="px-1.5 py-0.5 rounded text-[10px] bg-slate-100 text-slate-800 border border-slate-200">
+                    <tr key={row.post_id || idx} className="hover:bg-[#F5F7F8]/80 transition-colors">
+                      <td className="py-2.5 px-3 font-mono text-[11px] font-medium text-[#142B45] whitespace-nowrap">{row.post_id}</td>
+                      <td className="py-2.5 px-3">
+                        <span className="px-1.5 py-0.5 rounded text-[11px] bg-[#F5F7F8] text-[#697586] border border-[#E5E9ED] font-medium">
                           {row.platform}
                         </span>
                       </td>
-                      <td className="py-2 px-3 truncate max-w-[220px] text-slate-900 font-medium">{row.content}</td>
-                      <td className="py-2 px-3 font-semibold text-slate-700">{formatNumber(row.likes || 0)}</td>
-                      <td className="py-2 px-3 font-semibold text-slate-700">{formatNumber(row.comments || 0)}</td>
-                      <td className="py-2 px-3 font-semibold text-slate-700">{formatNumber(row.shares || 0)}</td>
+                      <td className="py-2.5 px-3 truncate max-w-[240px] text-[#182433]">{row.content}</td>
+                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-[#182433]">{formatNumber(row.likes || 0)}</td>
+                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-[#182433]">{formatNumber(row.comments || 0)}</td>
+                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-[#182433]">{formatNumber(row.shares || 0)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -356,9 +335,9 @@ export default function DataSourcesPage() {
             </div>
 
             {/* Mapping Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
               <div className="space-y-1 text-xs">
-                <label className="text-slate-700 font-semibold">Post Identifier:</label>
+                <label className="text-[#697586] font-medium">Post Identifier</label>
                 <Select value={mapping.post_id} onChange={(e) => setMapping({ ...mapping, post_id: e.target.value })}>
                   <option value="post_id">post_id</option>
                   <option value="id">id</option>
@@ -366,14 +345,14 @@ export default function DataSourcesPage() {
                 </Select>
               </div>
               <div className="space-y-1 text-xs">
-                <label className="text-slate-700 font-semibold">Platform Field:</label>
+                <label className="text-[#697586] font-medium">Platform Field</label>
                 <Select value={mapping.platform} onChange={(e) => setMapping({ ...mapping, platform: e.target.value })}>
                   <option value="platform">platform</option>
                   <option value="source">source</option>
                 </Select>
               </div>
               <div className="space-y-1 text-xs">
-                <label className="text-slate-700 font-semibold">Content / Caption:</label>
+                <label className="text-[#697586] font-medium">Content / Caption</label>
                 <Select value={mapping.content} onChange={(e) => setMapping({ ...mapping, content: e.target.value })}>
                   <option value="content">content</option>
                   <option value="caption">caption</option>
@@ -381,7 +360,7 @@ export default function DataSourcesPage() {
                 </Select>
               </div>
               <div className="space-y-1 text-xs">
-                <label className="text-slate-700 font-semibold">Published Date:</label>
+                <label className="text-[#697586] font-medium">Published Date</label>
                 <Select value={mapping.published_at} onChange={(e) => setMapping({ ...mapping, published_at: e.target.value })}>
                   <option value="published_at">published_at</option>
                   <option value="created_time">created_time</option>
@@ -390,9 +369,9 @@ export default function DataSourcesPage() {
               </div>
             </div>
 
-            <div className="flex justify-end pt-2">
+            <div className="flex justify-end pt-1">
               <Button size="sm" onClick={handleValidateAndImport} disabled={isProcessing}>
-                <Sparkles className="h-4 w-4" />
+                <Sparkles className="h-3.5 w-3.5" />
                 {isProcessing ? "Cleaning & Deduplicating..." : "Validate & Clean Philippine Dataset"}
               </Button>
             </div>
@@ -401,37 +380,37 @@ export default function DataSourcesPage() {
       </div>
 
       {/* Connected API Feeds & Import History */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Connected API Feeds */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm flex items-center gap-2">
-              <Key className="h-4 w-4 text-sky-600" />
+            <CardTitle className="text-sm font-semibold flex items-center gap-2 text-[#182433]">
+              <Key className="h-4 w-4 text-[#168C83]" />
               Live Philippine API Connectors
             </CardTitle>
             <CardDescription>
               Configured Meta (Facebook/Instagram) and TikTok Research API endpoints
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent className="space-y-2.5">
             {MOCK_DATA_SOURCES.map((ds) => (
               <div
                 key={ds.id}
-                className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2 hover:border-sky-300 transition-colors"
+                className="p-3.5 rounded-md border border-[#E5E9ED] bg-[#F5F7F8]/50 space-y-2 hover:border-[#CFD6DC] transition-colors"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-xs text-slate-900">{ds.name}</span>
+                    <span className="font-semibold text-xs text-[#182433]">{ds.name}</span>
                     <Badge variant="outline" className="text-[10px] bg-white">{ds.type}</Badge>
                   </div>
                   <Badge variant={ds.status === "connected" ? "growing" : "default"}>
                     {ds.status.toUpperCase()}
                   </Badge>
                 </div>
-                <p className="text-[11px] text-slate-600">{ds.description}</p>
-                <div className="flex items-center justify-between text-[11px] text-slate-700 font-semibold pt-1 border-t border-slate-200">
-                  <span>Quota: <strong className="text-slate-900">{ds.rate_limit_info}</strong></span>
-                  <span>Sync: <strong className="text-slate-900">{ds.last_sync}</strong></span>
+                <p className="text-xs text-[#697586]">{ds.description}</p>
+                <div className="flex items-center justify-between text-[11px] text-[#697586] pt-1.5 border-t border-[#E5E9ED]">
+                  <span>Quota: <strong className="font-mono font-medium text-[#182433]">{ds.rate_limit_info}</strong></span>
+                  <span>Sync: <strong className="font-mono font-medium text-[#182433]">{ds.last_sync}</strong></span>
                 </div>
               </div>
             ))}
@@ -441,40 +420,40 @@ export default function DataSourcesPage() {
         {/* Ingestion & Clean History */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm flex items-center gap-2">
-              <History className="h-4 w-4 text-sky-600" />
+            <CardTitle className="text-sm font-semibold flex items-center gap-2 text-[#182433]">
+              <History className="h-4 w-4 text-[#168C83]" />
               Philippine Dataset Import & Cleaning History
             </CardTitle>
             <CardDescription>
               Deduplication, Taglish normalization, and null value handling logs
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent className="space-y-2.5">
             {historyList.map((hist) => (
               <div
                 key={hist.id}
-                className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2 hover:border-sky-300 transition-colors"
+                className="p-3.5 rounded-md border border-[#E5E9ED] bg-[#F5F7F8]/50 space-y-2 hover:border-[#CFD6DC] transition-colors"
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-xs text-slate-900 font-mono">{hist.filename}</span>
+                  <span className="font-medium text-xs text-[#182433] font-mono">{hist.filename}</span>
                   <Badge variant="growing">{hist.status}</Badge>
                 </div>
-                <div className="grid grid-cols-3 gap-2 text-[11px] text-slate-700">
+                <div className="grid grid-cols-3 gap-2 text-[11px] text-[#697586]">
                   <div>
-                    <span className="font-medium">Total Rows:</span>
-                    <strong className="block text-slate-900 font-bold">{formatNumber(hist.total_rows)}</strong>
+                    <span>Total Rows</span>
+                    <strong className="block font-mono text-[#182433] font-semibold tabular-nums">{formatNumber(hist.total_rows)}</strong>
                   </div>
                   <div>
-                    <span className="font-medium">Duplicates Cleaned:</span>
-                    <strong className="block text-amber-800 font-bold">-{hist.duplicates_detected}</strong>
+                    <span>Duplicates Cleaned</span>
+                    <strong className="block font-mono text-[#C28A35] font-semibold tabular-nums">-{hist.duplicates_detected}</strong>
                   </div>
                   <div>
-                    <span className="font-medium">Nulls Handled:</span>
-                    <strong className="block text-sky-800 font-bold">{hist.missing_values_handled}</strong>
+                    <span>Nulls Handled</span>
+                    <strong className="block font-mono text-[#142B45] font-semibold tabular-nums">{hist.missing_values_handled}</strong>
                   </div>
                 </div>
-                <div className="text-[10px] text-slate-700 font-medium pt-1 border-t border-slate-200">
-                  Processed: <strong className="text-slate-900">{hist.imported_at}</strong> • Valid: <strong className="text-slate-900">{formatNumber(hist.valid_rows)}</strong>
+                <div className="text-[11px] text-[#697586] pt-1.5 border-t border-[#E5E9ED]">
+                  Processed: <strong className="font-medium text-[#182433]">{hist.imported_at}</strong> · Valid: <strong className="font-mono font-medium text-[#182433]">{formatNumber(hist.valid_rows)}</strong>
                 </div>
               </div>
             ))}

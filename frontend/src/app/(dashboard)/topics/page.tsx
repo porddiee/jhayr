@@ -74,7 +74,7 @@ export default function TopicsPage() {
   const activeCluster = clusters.find((c) => c.cluster_id === activeClusterId) || clusters[0];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Unsupervised Topic Discovery & Clustering"
         description="Discover hidden thematic structures in Philippine social media discussions using TF-IDF feature extraction and K-Means vector quantization."
@@ -158,7 +158,7 @@ export default function TopicsPage() {
 
       {/* Active Cluster Deep Dive */}
       {activeCluster && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {/* TF-IDF Top Keywords for Cluster */}
           <Card>
             <CardHeader>

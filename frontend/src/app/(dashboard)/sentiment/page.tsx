@@ -104,7 +104,7 @@ export default function SentimentAnalysisPage() {
   const { overall, by_platform, by_topic, sentiment_over_time, most_positive, most_negative } = data;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Philippine Audience Sentiment & Polarity Analysis"
         description="Natural language processing sentiment classification across Philippine social feeds, identifying positive, negative, and neutral polarity across Facebook, TikTok, and Instagram in Taglish and Filipino."
@@ -295,7 +295,7 @@ export default function SentimentAnalysisPage() {
       </div>
 
       {/* Charts Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Sentiment Timeline */}
         <Card>
           <CardHeader>
@@ -410,7 +410,7 @@ export default function SentimentAnalysisPage() {
       )}
 
       {/* Most Positive and Most Negative Topics */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Most Positive */}
         <Card className="border-emerald-200 bg-white">
           <CardHeader>

@@ -1,22 +1,24 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
+import { DM_Sans, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 
-const geistSans = localFont({
-  src: "./fonts/GeistVF.woff",
-  variable: "--font-geist-sans",
-  weight: "100 900",
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  variable: "--font-dm-sans",
+  display: "swap",
 });
-const geistMono = localFont({
-  src: "./fonts/GeistMonoVF.woff",
-  variable: "--font-geist-mono",
-  weight: "100 900",
+
+const ibmPlexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-ibm-plex-mono",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Social Media Trend Predictor | Predictive ML Platform",
+  title: "TrendPredict PH | Social Media Intelligence Platform",
   description:
-    "Full-stack web-based predictive analytics platform to detect emerging trends, analyze sentiment, and forecast social media popularity.",
+    "Predictive social media intelligence platform to monitor emerging Philippine conversations, analyze sentiment, and forecast popularity.",
 };
 
 export default function RootLayout({
@@ -27,7 +29,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="light">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen bg-[#f8fafc] text-slate-900 selection:bg-sky-500/20 selection:text-sky-900`}
+        className={`${dmSans.variable} ${ibmPlexMono.variable} font-sans antialiased min-h-screen bg-[#F5F7F8] text-[#182433] selection:bg-[#168C83]/15 selection:text-[#142B45]`}
       >
         {children}
       </body>

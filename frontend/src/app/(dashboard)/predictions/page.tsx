@@ -103,31 +103,31 @@ export default function PredictionsPage() {
   const evalMetrics = currentPrediction.model_evaluation;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Philippine Social Media Trend Predictor (ML)"
         description="Forecast future topic popularity and engagement on Facebook, TikTok, and Instagram using chronological time-series regression and tree-based ensemble models."
         badge={`${predictions.length} Topics Evaluated`}
       >
-        <div className="flex items-center gap-2.5">
-          {/* Horizon Selector Pill */}
-          <div className="flex items-center rounded-lg border border-slate-300 bg-white p-0.5 text-xs">
+        <div className="flex items-center gap-2">
+          {/* Horizon Selector */}
+          <div className="flex items-center rounded-md border border-[#E5E9ED] bg-white p-0.5 text-xs">
             <button
               onClick={() => setSelectedHorizon("7d")}
-              className={`px-3 py-1 text-xs rounded-md font-bold transition-all ${
+              className={`px-2.5 py-1 text-xs rounded font-medium transition-colors ${
                 selectedHorizon === "7d"
-                  ? "bg-sky-600 text-white shadow-xs"
-                  : "text-slate-700 hover:text-slate-900"
+                  ? "bg-[#142B45] text-white"
+                  : "text-[#697586] hover:text-[#182433]"
               }`}
             >
               7-Day Horizon
             </button>
             <button
               onClick={() => setSelectedHorizon("30d")}
-              className={`px-3 py-1 text-xs rounded-md font-bold transition-all ${
+              className={`px-2.5 py-1 text-xs rounded font-medium transition-colors ${
                 selectedHorizon === "30d"
-                  ? "bg-sky-600 text-white shadow-xs"
-                  : "text-slate-700 hover:text-slate-900"
+                  ? "bg-[#142B45] text-white"
+                  : "text-[#697586] hover:text-[#182433]"
               }`}
             >
               30-Day Horizon
@@ -139,10 +139,10 @@ export default function PredictionsPage() {
             variant="outline"
             onClick={handleRetrain}
             disabled={isRetraining || isLoading}
-            className="flex items-center gap-1.5 font-bold border-sky-300 text-sky-800 bg-sky-50 hover:bg-sky-100"
+            className="flex items-center gap-1.5 font-medium"
           >
-            <RefreshCw className={cn("h-3.5 w-3.5 text-sky-600", isRetraining && "animate-spin")} />
-            {isRetraining ? "Retraining Models..." : "🔄 Re-Train ML Models"}
+            <RefreshCw className={cn("h-3.5 w-3.5 text-[#168C83]", isRetraining && "animate-spin")} />
+            {isRetraining ? "Retraining..." : "Re-Train Models"}
           </Button>
         </div>
       </PageHeader>
@@ -162,20 +162,20 @@ export default function PredictionsPage() {
       />
 
       {/* Primary Topic Selector Ribbon */}
-      <Card className="p-4 border-sky-200 bg-gradient-to-r from-sky-50/50 to-white">
-        <div className="flex flex-col sm:flex-row items-center gap-4">
-          <div className="flex-1 w-full space-y-1.5">
-            <label className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-              <Search className="h-4 w-4 text-sky-600" />
-              Select Philippine Trend for Deep Forecast:
+      <Card className="p-3.5">
+        <div className="flex flex-col sm:flex-row items-center gap-3">
+          <div className="flex-1 w-full space-y-1">
+            <label className="text-xs font-semibold text-[#182433] flex items-center gap-1.5">
+              <Search className="h-3.5 w-3.5 text-[#168C83]" />
+              Select Philippine Trend for Forecast
             </label>
             <Select
               value={selectedTopicId}
               onChange={(e) => setSelectedTopicId(e.target.value)}
-              className="w-full h-10 text-xs font-bold bg-white border-2 border-sky-300 text-slate-900 focus-visible:border-sky-500 focus-visible:ring-4 focus-visible:ring-sky-500/15 shadow-xs"
+              className="w-full h-9 text-xs font-medium border-[#CFD6DC] bg-[#F5F7F8]/50 focus-visible:bg-white"
             >
               {predictions.map((p) => (
-                <option key={p.topic_id} value={p.topic_id} className="text-slate-900 bg-white">
+                <option key={p.topic_id} value={p.topic_id} className="text-[#182433] bg-white">
                   {p.topic_name} — 7d: {p.horizon_7d_score} | 30d: {p.horizon_30d_score} (+
                   {p.expected_growth_pct}%)
                 </option>
@@ -188,10 +188,10 @@ export default function PredictionsPage() {
       {/* Top 3 Most Popular Quick Topic Cards Selector */}
       <div className="space-y-2">
         <div className="flex items-center justify-between px-1">
-          <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+          <span className="text-[11px] font-semibold text-[#697586] uppercase tracking-wider">
             Top 3 Most Popular Forecasts
           </span>
-          <span className="text-[11px] text-slate-500 font-medium">
+          <span className="text-[11px] text-[#697586]">
             Use the dropdown above to inspect all {predictions.length} trends
           </span>
         </div>
@@ -205,10 +205,10 @@ export default function PredictionsPage() {
                 <div
                   key={p.topic_id}
                   onClick={() => setSelectedTopicId(p.topic_id)}
-                  className={`cursor-pointer rounded-xl border border-t-2 p-4 transition-all duration-150 ${
+                  className={`cursor-pointer rounded-lg border border-t-2 p-3.5 transition-colors duration-150 ${
                     isSelected
-                      ? "border-sky-500 border-t-sky-600 bg-sky-50/80 shadow-sm ring-2 ring-sky-500/20"
-                      : "border-slate-200/80 border-t-sky-500 bg-white hover:border-sky-300 hover:bg-slate-50/60"
+                      ? "border-[#142B45] border-t-[#168C83] bg-[#F5F7F8]"
+                      : "border-[#E5E9ED] border-t-[#168C83] bg-white hover:border-[#CFD6DC]"
                   }`}
                 >
                   <div className="flex items-center justify-between">
@@ -218,31 +218,31 @@ export default function PredictionsPage() {
                       {p.trend_classification} Potential
                     </Badge>
                     <span
-                      className={`text-xs font-bold flex items-center gap-0.5 ${
-                        p.expected_growth_pct >= 0 ? "text-emerald-700" : "text-rose-700"
+                      className={`text-xs font-mono font-medium flex items-center gap-0.5 tabular-nums ${
+                        p.expected_growth_pct >= 0 ? "text-[#16865B]" : "text-[#D44D4D]"
                       }`}
                     >
                       <ArrowUpRight className="h-3 w-3" />
                       {formatPercentage(p.expected_growth_pct)}
                     </span>
                   </div>
-                  <h4 className="font-bold text-xs text-slate-900 line-clamp-1 mt-2">
+                  <h4 className="font-semibold text-xs text-[#182433] line-clamp-1 mt-2">
                     {p.topic_name}
                   </h4>
-                  <div className="mt-2.5 flex items-center justify-between text-[11px] text-slate-700 font-bold pt-2 border-t border-slate-200 tabular-nums">
-                    <span className={selectedHorizon === "7d" ? "text-sky-700" : ""}>
+                  <div className="mt-2.5 flex items-center justify-between text-[11px] text-[#697586] font-mono pt-2 border-t border-[#E5E9ED] tabular-nums">
+                    <span className={selectedHorizon === "7d" ? "text-[#168C83] font-medium" : ""}>
                       7d:{" "}
-                      <strong className={selectedHorizon === "7d" ? "text-sky-800" : "text-slate-900"}>
+                      <strong className={selectedHorizon === "7d" ? "text-[#168C83] font-semibold" : "text-[#182433] font-semibold"}>
                         <CountUp value={p.horizon_7d_score} decimals={1} />
                       </strong>
                     </span>
-                    <span className={selectedHorizon === "30d" ? "text-sky-700" : ""}>
+                    <span className={selectedHorizon === "30d" ? "text-[#168C83] font-medium" : ""}>
                       30d:{" "}
-                      <strong className={selectedHorizon === "30d" ? "text-sky-800" : "text-slate-900"}>
+                      <strong className={selectedHorizon === "30d" ? "text-[#168C83] font-semibold" : "text-[#182433] font-semibold"}>
                         <CountUp value={p.horizon_30d_score} decimals={1} />
                       </strong>
                     </span>
-                    <span>
+                    <span className="text-[#182433]">
                       <CountUp
                         value={
                           selectedHorizon === "7d"
@@ -266,8 +266,8 @@ export default function PredictionsPage() {
         <CardHeader>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <CardTitle className="text-base flex items-center gap-2 text-slate-900 font-bold">
-                <BrainCircuit className="h-5 w-5 text-sky-600" />
+              <CardTitle className="text-sm flex items-center gap-2 text-[#182433] font-semibold">
+                <BrainCircuit className="h-4 w-4 text-[#168C83]" />
                 {selectedHorizon === "7d" ? "7-Day" : "30-Day"} Forecast Trajectory:{" "}
                 {currentPrediction.topic_name}
               </CardTitle>
@@ -282,37 +282,37 @@ export default function PredictionsPage() {
                 type="button"
                 onClick={() => toggleSeries("actual")}
                 className={cn(
-                  "flex items-center gap-1.5 font-semibold px-2.5 py-1 rounded-md border transition-all",
+                  "flex items-center gap-1.5 font-medium px-2.5 py-1 rounded border transition-colors",
                   showSeries.actual
-                    ? "border-slate-300 bg-slate-50 text-slate-800"
-                    : "border-slate-200 bg-white text-slate-400 line-through opacity-60"
+                    ? "border-[#E5E9ED] bg-[#F5F7F8] text-[#182433]"
+                    : "border-[#E5E9ED] bg-white text-[#697586] line-through opacity-60"
                 )}
               >
-                <span className="h-2.5 w-2.5 rounded-full bg-slate-600" /> Historical Actual
+                <span className="h-2 w-2 rounded-full bg-[#142B45]" /> Historical Actual
               </button>
               <button
                 type="button"
                 onClick={() => toggleSeries("forecast")}
                 className={cn(
-                  "flex items-center gap-1.5 font-semibold px-2.5 py-1 rounded-md border transition-all",
+                  "flex items-center gap-1.5 font-medium px-2.5 py-1 rounded border transition-colors",
                   showSeries.forecast
-                    ? "border-sky-300 bg-sky-50 text-sky-800"
-                    : "border-slate-200 bg-white text-slate-400 line-through opacity-60"
+                    ? "border-[#C8E3E0] bg-[#EEF6F6] text-[#168C83]"
+                    : "border-[#E5E9ED] bg-white text-[#697586] line-through opacity-60"
                 )}
               >
-                <span className="h-2.5 w-2.5 rounded-full bg-sky-600" /> ML Forecast (Azure)
+                <span className="h-2 w-2 rounded-full bg-[#168C83]" /> ML Forecast
               </button>
               <button
                 type="button"
                 onClick={() => toggleSeries("confidence")}
                 className={cn(
-                  "flex items-center gap-1.5 font-semibold px-2.5 py-1 rounded-md border transition-all",
+                  "flex items-center gap-1.5 font-medium px-2.5 py-1 rounded border transition-colors",
                   showSeries.confidence
-                    ? "border-sky-200 bg-sky-50/50 text-slate-800"
-                    : "border-slate-200 bg-white text-slate-400 line-through opacity-60"
+                    ? "border-[#C8E3E0] bg-[#EEF6F6]/60 text-[#182433]"
+                    : "border-[#E5E9ED] bg-white text-[#697586] line-through opacity-60"
                 )}
               >
-                <span className="h-2 w-3 rounded-xs bg-sky-200 border border-sky-400" /> 95%
+                <span className="h-2 w-3 rounded-xs bg-[#168C83]/20 border border-[#168C83]/50" /> 95%
                 Confidence Band
               </button>
             </div>
@@ -331,21 +331,21 @@ export default function PredictionsPage() {
               >
                 <defs>
                   <linearGradient id="confidenceAreaAzure" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#0284c7" stopOpacity={0.25} />
-                    <stop offset="95%" stopColor="#0284c7" stopOpacity={0.03} />
+                    <stop offset="5%" stopColor="#168C83" stopOpacity={0.18} />
+                    <stop offset="95%" stopColor="#168C83" stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                <XAxis dataKey="date" stroke="#64748b" fontSize={11} tickLine={false} />
-                <YAxis stroke="#64748b" fontSize={11} domain={[0, 115]} tickLine={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#E5E9ED" vertical={false} />
+                <XAxis dataKey="date" stroke="#697586" fontSize={11} tickLine={false} />
+                <YAxis stroke="#697586" fontSize={11} domain={[0, 115]} tickLine={false} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: "#ffffff",
-                    borderColor: "#e2e8f0",
-                    borderRadius: "8px",
-                    boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                    backgroundColor: "#FFFFFF",
+                    borderColor: "#E5E9ED",
+                    borderRadius: "6px",
+                    boxShadow: "0 2px 6px rgba(24, 36, 51, 0.06)",
                     fontSize: "12px",
-                    color: "#0f172a",
+                    color: "#182433",
                   }}
                 />
                 {showSeries.confidence && (
@@ -361,9 +361,9 @@ export default function PredictionsPage() {
                   <Line
                     type="monotone"
                     dataKey="actual"
-                    stroke="#475569"
-                    strokeWidth={2.5}
-                    dot={{ r: 4, fill: "#475569" }}
+                    stroke="#142B45"
+                    strokeWidth={2}
+                    dot={{ r: 3.5, fill: "#142B45" }}
                     name="Historical Actual"
                   />
                 )}
@@ -371,10 +371,10 @@ export default function PredictionsPage() {
                   <Line
                     type="monotone"
                     dataKey="forecast"
-                    stroke="#0284c7"
-                    strokeWidth={3}
+                    stroke="#168C83"
+                    strokeWidth={2.5}
                     strokeDasharray="4 4"
-                    dot={{ r: 5, fill: "#0284c7" }}
+                    dot={{ r: 4, fill: "#168C83" }}
                     name="ML Forecast"
                   />
                 )}
@@ -385,15 +385,15 @@ export default function PredictionsPage() {
       </Card>
 
       {/* Model Evaluation & Metrics Card */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Model Evaluation Metrics */}
         <Card className="lg:col-span-2">
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle className="text-sm font-bold text-slate-900">
+              <CardTitle className="text-sm font-semibold text-[#182433]">
                 Rigorous Model Evaluation Metrics
               </CardTitle>
-              <Badge variant="azure" className="font-bold">
+              <Badge variant="azure" className="font-medium">
                 {evalMetrics.model_name}
               </Badge>
             </div>
@@ -403,43 +403,43 @@ export default function PredictionsPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-200">
-                <span className="text-[11px] text-slate-700 block font-semibold">
+              <div className="rounded-md bg-[#F5F7F8]/70 p-3.5 border border-[#E5E9ED]">
+                <span className="text-[11px] text-[#697586] block font-medium">
                   MAE (Test Set)
                 </span>
-                <span className="text-xl font-bold text-slate-900 mt-0.5 block">
+                <span className="text-xl font-mono font-semibold text-[#182433] mt-0.5 block tabular-nums">
                   {evalMetrics.mae}
                 </span>
-                <span className="text-[10px] text-emerald-700 font-bold">
+                <span className="text-[11px] text-[#16865B] font-mono font-medium">
                   vs {evalMetrics.baseline_mae} baseline
                 </span>
               </div>
-              <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-200">
-                <span className="text-[11px] text-slate-700 block font-semibold">RMSE</span>
-                <span className="text-xl font-bold text-slate-900 mt-0.5 block">
+              <div className="rounded-md bg-[#F5F7F8]/70 p-3.5 border border-[#E5E9ED]">
+                <span className="text-[11px] text-[#697586] block font-medium">RMSE</span>
+                <span className="text-xl font-mono font-semibold text-[#182433] mt-0.5 block tabular-nums">
                   {evalMetrics.rmse}
                 </span>
-                <span className="text-[10px] text-slate-600 font-medium">Root Mean Squared</span>
+                <span className="text-[11px] text-[#697586]">Root Mean Squared</span>
               </div>
-              <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-200">
-                <span className="text-[11px] text-slate-700 block font-semibold">MAPE</span>
-                <span className="text-xl font-bold text-slate-900 mt-0.5 block">
+              <div className="rounded-md bg-[#F5F7F8]/70 p-3.5 border border-[#E5E9ED]">
+                <span className="text-[11px] text-[#697586] block font-medium">MAPE</span>
+                <span className="text-xl font-mono font-semibold text-[#182433] mt-0.5 block tabular-nums">
                   {evalMetrics.mape}%
                 </span>
-                <span className="text-[10px] text-slate-600 font-medium">Percentage Error</span>
+                <span className="text-[11px] text-[#697586]">Percentage Error</span>
               </div>
-              <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-200">
-                <span className="text-[11px] text-slate-700 block font-semibold">Test Split</span>
-                <span className="text-xl font-bold text-slate-900 mt-0.5 block">80 / 20</span>
-                <span className="text-[10px] text-slate-600 font-medium">No Data Leakage</span>
+              <div className="rounded-md bg-[#F5F7F8]/70 p-3.5 border border-[#E5E9ED]">
+                <span className="text-[11px] text-[#697586] block font-medium">Test Split</span>
+                <span className="text-xl font-mono font-semibold text-[#182433] mt-0.5 block tabular-nums">80 / 20</span>
+                <span className="text-[11px] text-[#697586]">No Data Leakage</span>
               </div>
             </div>
 
-            <div className="rounded-xl bg-sky-50/70 p-3.5 border border-sky-200 text-xs text-sky-950 flex items-start gap-2.5">
-              <Info className="h-4 w-4 text-sky-600 shrink-0 mt-0.5" />
+            <div className="rounded-md bg-[#EEF6F6]/70 p-3.5 border border-[#C8E3E0] text-xs text-[#182433] flex items-start gap-2.5">
+              <Info className="h-4 w-4 text-[#168C83] shrink-0 mt-0.5" />
               <div className="space-y-0.5">
-                <span className="font-bold">Evaluation Protocol Note:</span>
-                <p className="text-[11px] text-slate-700 font-medium leading-relaxed">
+                <span className="font-semibold">Evaluation Protocol Note</span>
+                <p className="text-xs text-[#697586] leading-relaxed">
                   Time-series splits strictly use chronological partitions (Day 1–24 for training,
                   Day 25–30 for validation). Standard k-fold cross-validation is forbidden to
                   prevent temporal data leakage.
@@ -452,7 +452,7 @@ export default function PredictionsPage() {
         {/* Prediction Target Summary */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm font-bold text-slate-900">
+            <CardTitle className="text-sm font-semibold text-[#182433]">
               Forecast Target Summary
             </CardTitle>
             <CardDescription>
@@ -460,13 +460,13 @@ export default function PredictionsPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="rounded-xl bg-slate-50 p-4 border border-slate-200 space-y-3">
+            <div className="rounded-md bg-[#F5F7F8]/70 p-4 border border-[#E5E9ED] space-y-3">
               <div>
-                <span className="text-xs text-slate-700 font-bold block">
+                <span className="text-[11px] text-[#697586] font-medium block">
                   Predicted Popularity Index
                 </span>
                 <div className="mt-1 flex items-baseline gap-2">
-                  <span className="text-3xl font-extrabold text-slate-900">
+                  <span className="text-2xl font-mono font-semibold text-[#182433] tabular-nums">
                     <CountUp
                       value={
                         selectedHorizon === "7d"
@@ -476,19 +476,19 @@ export default function PredictionsPage() {
                       decimals={1}
                     />
                   </span>
-                  <span className="text-xs text-slate-600 font-semibold">/ 100 max</span>
+                  <span className="text-xs font-mono text-[#697586]">/ 100 max</span>
                 </div>
               </div>
 
               <div>
-                <span className="text-xs text-slate-700 font-bold block">
+                <span className="text-[11px] text-[#697586] font-medium block">
                   Expected Growth Trajectory ({selectedHorizon === "7d" ? "7d" : "30d"})
                 </span>
                 <span
-                  className={`text-lg font-bold inline-flex items-center gap-1 mt-0.5 tabular-nums ${
+                  className={`text-lg font-mono font-semibold inline-flex items-center gap-1 mt-0.5 tabular-nums ${
                     currentPrediction.expected_growth_pct >= 0
-                      ? "text-emerald-700"
-                      : "text-rose-700"
+                      ? "text-[#16865B]"
+                      : "text-[#D44D4D]"
                   }`}
                 >
                   <ArrowUpRight className="h-4 w-4" />
@@ -506,10 +506,10 @@ export default function PredictionsPage() {
               </div>
 
               <div>
-                <span className="text-xs text-slate-700 font-bold block">
+                <span className="text-[11px] text-[#697586] font-medium block">
                   95% Confidence Range
                 </span>
-                <span className="text-xs font-mono font-bold text-slate-900 block mt-0.5 tabular-nums">
+                <span className="text-xs font-mono font-medium text-[#182433] block mt-0.5 tabular-nums">
                   {selectedHorizon === "7d"
                     ? `[${Math.max(0, Number((currentPrediction.horizon_7d_score - 3.2).toFixed(1)))} — ${Math.min(100, Number((currentPrediction.horizon_7d_score + 3.2).toFixed(1)))}]`
                     : `[${currentPrediction.confidence_interval.lower_pct} — ${currentPrediction.confidence_interval.upper_pct}]`}
@@ -517,10 +517,10 @@ export default function PredictionsPage() {
               </div>
 
               <div>
-                <span className="text-xs text-slate-700 font-bold block">
+                <span className="text-[11px] text-[#697586] font-medium block">
                   Predicted Net Engagement ({selectedHorizon === "7d" ? "7d" : "30d"})
                 </span>
-                <span className="text-base font-bold text-slate-900 block mt-0.5 tabular-nums">
+                <span className="text-base font-mono font-semibold text-[#182433] block mt-0.5 tabular-nums">
                   +
                   {formatNumber(
                     selectedHorizon === "7d"

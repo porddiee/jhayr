@@ -7,6 +7,7 @@ import {
   ArrowUpDown,
   TrendingUp,
   ArrowUpRight,
+  ArrowDownRight,
   RefreshCw,
   X,
   ChevronLeft,
@@ -19,17 +20,15 @@ import {
   Timer,
 } from "lucide-react";
 import { PageHeader, SampleDataBanner } from "@/components/layout/PageHeader";
-import { Card, CardContent } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
-import { Badge } from "@/components/ui/Badge";
 import { Select } from "@/components/ui/Select";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ToastNotification } from "@/components/ui/ToastNotification";
 import { BackendOfflineBanner } from "@/components/ui/BackendOfflineBanner";
 import { api } from "@/services/api";
 import { MOCK_TOPICS } from "@/services/mockData";
-import { formatNumber, formatPercentage, getPlatformBadgeClass, cn } from "@/lib/utils";
+import { formatNumber, formatPercentage, cn } from "@/lib/utils";
 import { useWatchlist } from "@/lib/watchlist";
 import { PlatformType, TopicMetric } from "@/types";
 import {
@@ -98,6 +97,15 @@ export default function TrendingTopicsPage() {
 
   useEffect(() => {
     loadBackendTrends();
+    const onHeaderSync = (e: Event) => {
+      const custom = e as CustomEvent<TopicMetric[]>;
+      if (Array.isArray(custom.detail) && custom.detail.length > 0) {
+        setTopics(custom.detail);
+        setIsBackendOffline(false);
+      }
+    };
+    window.addEventListener("ph-trends-synced", onHeaderSync);
+    return () => window.removeEventListener("ph-trends-synced", onHeaderSync);
   }, []);
 
   // Reset to page 1 when filters change
@@ -232,59 +240,88 @@ export default function TrendingTopicsPage() {
     ];
   };
 
+  const getStatusMeta = (status: TopicMetric["trend_status"]) => {
+    switch (status) {
+      case "emerging":
+        return { label: "Emerging", dot: "bg-[#168C83]", text: "text-[#168C83]" };
+      case "growing":
+        return { label: "Growing", dot: "bg-[#16865B]", text: "text-[#16865B]" };
+      case "declining":
+        return { label: "Declining", dot: "bg-[#D44D4D]", text: "text-[#D44D4D]" };
+      default:
+        return { label: "Stable", dot: "bg-[#697586]", text: "text-[#697586]" };
+    }
+  };
+
+  const getCompactPlatformLabel = (platform: string) => {
+    switch (platform.toLowerCase()) {
+      case "facebook":
+        return "FB";
+      case "tiktok":
+        return "TT";
+      case "instagram":
+        return "IG";
+      default:
+        return platform;
+    }
+  };
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Live Philippine Trending Topics"
-        description="Real-time viral rankings, engagement velocity, and cross-platform growth across Facebook, TikTok, and Instagram in the Philippines."
-        badge={`${filteredTopics.length} Active PH Trends`}
+        description="Monitor emerging conversations and social media activity across the Philippines."
+        badge={
+          isBackendOffline
+            ? `Cached · ${filteredTopics.length} topics`
+            : `${filteredTopics.length} active trends`
+        }
+        badgeTone={isBackendOffline ? "warning" : "live"}
       >
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setAutoSync(!autoSync)}
-            className={cn(
-              "font-bold flex items-center gap-1.5 shadow-xs",
-              autoSync
-                ? "border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
-                : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
-            )}
-            title="Automatically sync live Philippine feeds every 5 minutes"
-          >
-            <Timer className={cn("h-3.5 w-3.5", autoSync ? "text-emerald-600 animate-pulse" : "text-slate-500")} />
-            {autoSync ? "Auto-Sync: ON (5m)" : "Auto-Sync (5m)"}
-          </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setAutoSync(!autoSync)}
+          className={cn(
+            "h-8 font-medium flex items-center gap-1.5",
+            autoSync
+              ? "border-[#168C83] bg-[#EEF6F6] text-[#168C83]"
+              : "border-[#E5E9ED] bg-white text-[#182433]"
+          )}
+          title="Automatically sync live Philippine feeds every 5 minutes"
+        >
+          <Timer className={cn("h-3.5 w-3.5", autoSync ? "text-[#168C83]" : "text-[#697586]")} />
+          {autoSync ? "Auto-Sync: On (5m)" : "Auto-Sync: Off"}
+        </Button>
 
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleExportCsv}
-            disabled={filteredTopics.length === 0}
-            className="border-slate-300 text-slate-800 bg-white hover:bg-slate-50 font-bold flex items-center gap-1.5 shadow-xs"
-          >
-            <Download className="h-3.5 w-3.5 text-sky-600" />
-            Export CSV
-          </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleExportCsv}
+          disabled={filteredTopics.length === 0}
+          className="h-8 font-medium flex items-center gap-1.5"
+        >
+          <Download className="h-3.5 w-3.5 text-[#697586]" />
+          Export CSV
+        </Button>
 
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleSyncLive}
-            disabled={isSyncing}
-            className="border-sky-300 text-sky-800 bg-sky-50 hover:bg-sky-100 font-bold flex items-center gap-1.5 shadow-xs"
-          >
-            <RefreshCw className={cn("h-4 w-4 text-sky-600", isSyncing && "animate-spin")} />
-            {isSyncing ? "Syncing Live Feeds..." : "🔄 Sync Live PH Trends"}
-          </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleSyncLive}
+          disabled={isSyncing}
+          className="h-8 font-medium flex items-center gap-1.5"
+        >
+          <RefreshCw className={cn("h-3.5 w-3.5 text-[#168C83]", isSyncing && "animate-spin")} />
+          {isSyncing ? "Syncing..." : "Sync Live PH Trends"}
+        </Button>
 
-          <Link href="/predictions">
-            <Button size="sm" className="flex items-center gap-1.5 font-bold">
-              <TrendingUp className="h-4 w-4" />
-              View ML Predictions
-            </Button>
-          </Link>
-        </div>
+        <Link href="/predictions">
+          <Button size="sm" className="h-8 flex items-center gap-1.5 font-medium">
+            <TrendingUp className="h-3.5 w-3.5" />
+            View ML Predictions
+          </Button>
+        </Link>
       </PageHeader>
 
       <BackendOfflineBanner
@@ -301,50 +338,54 @@ export default function TrendingTopicsPage() {
 
       <SampleDataBanner />
 
-      {/* Filter and Search Bar */}
-      <Card className="p-4">
-        <div className="flex flex-col md:flex-row gap-3 items-center justify-between">
-          {/* Search with "/" Shortcut Hint */}
-          <div className="relative w-full md:w-96">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-sky-600" />
+      {/* Primary Data Surface: Integrated Filters + Trend Table */}
+      <div className="rounded-lg border border-[#E5E9ED] bg-white overflow-hidden">
+        {/* Filter Toolbar */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-[#E5E9ED] px-4 py-3 bg-white">
+          {/* Search with "/" Shortcut */}
+          <div className="relative w-full lg:w-80">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#697586]" />
             <Input
               ref={searchInputRef}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search Philippine trend, keyword, or hashtag..."
-              className="h-10 pl-10 pr-10 text-xs font-semibold border-2 border-sky-300 bg-sky-50/40 focus-visible:bg-white focus-visible:border-sky-500 focus-visible:ring-4 focus-visible:ring-sky-500/15 shadow-xs"
+              placeholder="Search trends..."
+              className="h-8 pl-8 pr-8 text-xs font-medium border border-[#E5E9ED] bg-[#F5F7F8]/60 focus-visible:bg-white focus-visible:border-[#168C83]"
             />
             <kbd
               title="Press / to search"
-              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded border border-sky-200 bg-white px-1.5 py-0.5 text-[10px] font-bold text-sky-700 shadow-2xs"
+              className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-[#E5E9ED] bg-white px-1.5 py-0.5 text-[10px] font-medium text-[#697586]"
             >
               /
             </kbd>
           </div>
 
-          {/* Quick Platform Filter Pills */}
-          <div className="flex flex-wrap items-center gap-1.5 w-full md:w-auto">
-            {["all", "Facebook", "TikTok", "Instagram"].map((plat) => (
-              <button
-                key={plat}
-                type="button"
-                onClick={() => setSelectedPlatform(plat)}
-                className={`text-xs px-3 py-1.5 rounded-lg border font-bold transition-all ${
-                  selectedPlatform === plat
-                    ? "bg-sky-600 text-white border-sky-600 shadow-xs"
-                    : "bg-white text-slate-800 border-slate-300 hover:bg-slate-100"
-                }`}
-              >
-                {plat === "all" ? "All Platforms" : plat}
-              </button>
-            ))}
+          {/* Platform & Status Filters */}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-center rounded-md border border-[#E5E9ED] bg-[#F5F7F8] p-0.5">
+              {["all", "Facebook", "TikTok", "Instagram"].map((plat) => (
+                <button
+                  key={plat}
+                  type="button"
+                  onClick={() => setSelectedPlatform(plat)}
+                  className={cn(
+                    "text-xs px-2.5 py-1 rounded font-medium transition-colors",
+                    selectedPlatform === plat
+                      ? "bg-[#142B45] text-white"
+                      : "text-[#697586] hover:text-[#182433]"
+                  )}
+                >
+                  {plat === "all" ? "All Platforms" : plat}
+                </button>
+              ))}
+            </div>
 
-            <div className="flex items-center gap-1.5 text-xs text-slate-700 font-bold ml-2">
-              <span>Status:</span>
+            <div className="flex items-center gap-1.5">
+              <span className="text-xs font-medium text-[#697586]">Status:</span>
               <Select
                 value={selectedStatus}
                 onChange={(e) => setSelectedStatus(e.target.value)}
-                className="w-32 h-8 text-xs font-semibold bg-white border-slate-300 text-slate-900"
+                className="w-32 h-8 text-xs font-medium bg-white border-[#E5E9ED] text-[#182433]"
               >
                 <option value="all">All Statuses</option>
                 <option value="emerging">Emerging</option>
@@ -363,19 +404,17 @@ export default function TrendingTopicsPage() {
                   setSelectedPlatform("all");
                   setSelectedStatus("all");
                 }}
-                className="text-xs text-sky-600 hover:text-sky-700 h-8"
+                className="text-xs text-[#168C83] hover:text-[#142B45] h-8 px-2"
               >
                 Reset
               </Button>
             )}
           </div>
         </div>
-      </Card>
 
-      {/* Topics Data Table */}
-      <Card>
-        <CardContent className="p-0">
-          {filteredTopics.length === 0 ? (
+        {/* Trend Table */}
+        {filteredTopics.length === 0 ? (
+          <div className="p-6">
             <EmptyState
               title="No Philippine topics match your filters"
               description="Try adjusting your search keyword, platform selector (Facebook, TikTok, Instagram), or trend status."
@@ -386,307 +425,339 @@ export default function TrendingTopicsPage() {
                 setSelectedStatus("all");
               }}
             />
-          ) : (
-            <>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-slate-200 bg-slate-100/80 text-slate-700 uppercase font-bold text-[11px]">
-                      <th className="py-3.5 pl-6">Rank & Topic</th>
-                      <th
-                        className="py-3.5 px-4 cursor-pointer hover:text-slate-900"
-                        onClick={() => toggleSort("popularity")}
-                      >
-                        <div className="flex items-center gap-1">
-                          Popularity Score
-                          <ArrowUpDown className="h-3 w-3" />
-                        </div>
-                      </th>
-                      <th
-                        className="py-3.5 px-4 cursor-pointer hover:text-slate-900"
-                        onClick={() => toggleSort("growth")}
-                      >
-                        <div className="flex items-center gap-1">
-                          Growth (Velocity)
-                          <ArrowUpDown className="h-3 w-3" />
-                        </div>
-                      </th>
-                      <th
-                        className="py-3.5 px-4 cursor-pointer hover:text-slate-900"
-                        onClick={() => toggleSort("engagement")}
-                      >
-                        <div className="flex items-center gap-1">
-                          Total Engagement
-                          <ArrowUpDown className="h-3 w-3" />
-                        </div>
-                      </th>
-                      <th className="py-3.5 px-4">Platforms</th>
-                      <th className="py-3.5 px-4">Status</th>
-                      <th className="py-3.5 pr-6 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 text-slate-800 font-medium">
-                    {displayedTopics.map((topic, index) => {
-                      const rank = showAll
-                        ? index + 1
-                        : (currentPage - 1) * pageSize + index + 1;
-                      return (
-                        <tr
-                          key={topic.id}
-                          onClick={() => setPreviewTopic(topic)}
-                          className="hover:bg-sky-50/50 transition-colors group cursor-pointer"
-                        >
-                          {/* Topic & Category */}
-                          <td className="py-4 pl-6">
-                            <div className="flex items-center gap-2.5">
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  togglePin(topic.id);
-                                }}
-                                title={isPinned(topic.id) ? "Unpin from Watchlist" : "Pin to Watchlist"}
-                                className={cn(
-                                  "p-1 rounded-md transition-colors shrink-0",
-                                  isPinned(topic.id)
-                                    ? "text-amber-500 bg-amber-50 hover:bg-amber-100"
-                                    : "text-slate-300 hover:text-amber-500 hover:bg-slate-100"
-                                )}
-                              >
-                                <Star
-                                  className={cn(
-                                    "h-3.5 w-3.5",
-                                    isPinned(topic.id) && "fill-amber-400"
-                                  )}
-                                />
-                              </button>
-                              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-slate-100 text-slate-800 font-bold text-xs tabular-nums border border-slate-200 shadow-2xs">
-                                #{rank}
-                              </span>
-                              <div className="space-y-0.5">
-                                <span className="font-bold text-sm text-slate-900 group-hover:text-sky-600 transition-colors line-clamp-1">
-                                  {topic.name}
-                                </span>
-                                <div className="flex items-center gap-2 text-xs text-slate-600 font-medium tabular-nums">
-                                  <span>{topic.category}</span>
-                                  <span>•</span>
-                                  <span>{formatNumber(topic.posts_count)} posts</span>
-                                </div>
-                              </div>
-                            </div>
-                          </td>
-
-                          {/* Popularity Score */}
-                          <td className="py-4 px-4 font-mono font-bold tabular-nums">
-                            <Badge variant="azure" className="text-xs px-2.5 py-0.5 tabular-nums">
-                              {topic.popularity_score} / 100
-                            </Badge>
-                          </td>
-
-                          {/* Growth Velocity */}
-                          <td className="py-4 px-4 font-mono font-bold tabular-nums">
-                            <span
-                              className={`inline-flex items-center gap-0.5 text-xs tabular-nums ${
-                                topic.engagement_growth_pct >= 0
-                                  ? "text-emerald-700"
-                                  : "text-rose-700"
-                              }`}
-                            >
-                              <ArrowUpRight className="h-3.5 w-3.5" />
-                              {formatPercentage(topic.engagement_growth_pct)}
-                            </span>
-                          </td>
-
-                          {/* Total Engagement */}
-                          <td className="py-4 px-4 text-slate-900 font-bold tabular-nums">
-                            {formatNumber(topic.total_engagement)}
-                          </td>
-
-                          {/* Platforms */}
-                          <td className="py-4 px-4">
-                            <div className="flex gap-1">
-                              {topic.platforms.map((p) => (
-                                <span
-                                  key={p}
-                                  className={`text-[10px] px-1.5 py-0.5 rounded font-semibold border ${getPlatformBadgeClass(p)}`}
-                                >
-                                  {p}
-                                </span>
-                              ))}
-                            </div>
-                          </td>
-
-                          {/* Status */}
-                          <td className="py-4 px-4">
-                            <Badge variant={topic.trend_status}>
-                              {topic.trend_status.toUpperCase()}
-                            </Badge>
-                          </td>
-
-                          {/* Actions */}
-                          <td
-                            className="py-4 pr-6 text-right"
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            <div className="flex items-center justify-end gap-1.5">
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                onClick={() => setPreviewTopic(topic)}
-                                className="h-7 text-xs px-2 text-slate-600 hover:text-sky-700"
-                                title="Quick Forecast Preview"
-                              >
-                                <Eye className="h-3.5 w-3.5" />
-                              </Button>
-                              <Link href={`/explorer?topic=${encodeURIComponent(topic.id)}`}>
-                                <Button size="sm" variant="outline" className="h-7 text-xs px-2.5">
-                                  Explore
-                                </Button>
-                              </Link>
-                              <Link href="/predictions">
-                                <Button
-                                  size="sm"
-                                  variant="secondary"
-                                  className="h-7 text-xs px-2.5 text-sky-700 bg-sky-50 border-sky-200 hover:bg-sky-100"
-                                >
-                                  Predict
-                                </Button>
-                              </Link>
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* Pagination Controls (Feature #3) */}
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/70 px-6 py-3.5 text-xs">
-                <div className="text-slate-600 font-semibold">
-                  {showAll ? (
-                    <>Showing all {filteredTopics.length} trends</>
-                  ) : (
-                    <>
-                      Showing {(currentPage - 1) * pageSize + 1}–
-                      {Math.min(currentPage * pageSize, filteredTopics.length)} of{" "}
-                      {filteredTopics.length} trends
-                    </>
-                  )}
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setShowAll(!showAll)}
-                    className="h-8 text-xs font-semibold"
-                  >
-                    {showAll ? `Paginate (${pageSize}/page)` : `Show All (${filteredTopics.length})`}
-                  </Button>
-
-                  {!showAll && totalPages > 1 && (
-                    <div className="flex items-center gap-1">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        disabled={currentPage === 1}
-                        onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                        className="h-8 px-2"
-                      >
-                        <ChevronLeft className="h-4 w-4" />
-                      </Button>
-                      <span className="px-2.5 font-bold text-slate-800">
-                        Page {currentPage} / {totalPages}
+          </div>
+        ) : (
+          <>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-[#E5E9ED] bg-[#F5F7F8]/70 text-[11px] font-semibold uppercase tracking-wider text-[#697586]">
+                    <th className="py-2.5 pl-4 pr-2 w-16">Rank</th>
+                    <th className="py-2.5 px-3 min-w-[260px] lg:min-w-[340px]">Topic</th>
+                    <th
+                      className="py-2.5 px-3 text-right cursor-pointer hover:text-[#182433] select-none whitespace-nowrap"
+                      onClick={() => toggleSort("popularity")}
+                    >
+                      <span className="inline-flex items-center justify-end gap-1">
+                        Popularity Score
+                        <ArrowUpDown className={cn("h-3 w-3", sortBy === "popularity" && "text-[#168C83]")} />
                       </span>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        disabled={currentPage === totalPages}
-                        onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                        className="h-8 px-2"
-                      >
-                        <ChevronRight className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </>
-          )}
-        </CardContent>
-      </Card>
+                    </th>
+                    <th
+                      className="py-2.5 px-3 text-right cursor-pointer hover:text-[#182433] select-none whitespace-nowrap"
+                      onClick={() => toggleSort("growth")}
+                    >
+                      <span className="inline-flex items-center justify-end gap-1">
+                        Growth Velocity
+                        <ArrowUpDown className={cn("h-3 w-3", sortBy === "growth" && "text-[#168C83]")} />
+                      </span>
+                    </th>
+                    <th
+                      className="py-2.5 px-3 text-right cursor-pointer hover:text-[#182433] select-none whitespace-nowrap"
+                      onClick={() => toggleSort("engagement")}
+                    >
+                      <span className="inline-flex items-center justify-end gap-1">
+                        Total Engagement
+                        <ArrowUpDown className={cn("h-3 w-3", sortBy === "engagement" && "text-[#168C83]")} />
+                      </span>
+                    </th>
+                    <th className="py-2.5 px-3 whitespace-nowrap">Platforms</th>
+                    <th className="py-2.5 px-3 whitespace-nowrap">Status</th>
+                    <th className="py-2.5 pl-3 pr-4 text-right whitespace-nowrap">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E5E9ED] text-[13px] text-[#182433]">
+                  {displayedTopics.map((topic, index) => {
+                    const rank = showAll
+                      ? index + 1
+                      : (currentPage - 1) * pageSize + index + 1;
+                    const statusMeta = getStatusMeta(topic.trend_status);
+                    const isPositiveGrowth = topic.engagement_growth_pct >= 0;
 
-      {/* Feature #2: Quick-Click Trend Detail Slide-Over Drawer */}
+                    return (
+                      <tr
+                        key={topic.id}
+                        onClick={() => setPreviewTopic(topic)}
+                        className="hover:bg-[#F5F7F8]/85 transition-colors group cursor-pointer"
+                      >
+                        {/* Rank */}
+                        <td className="py-3 pl-4 pr-2 align-middle">
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                togglePin(topic.id);
+                              }}
+                              title={isPinned(topic.id) ? "Unpin from Watchlist" : "Pin to Watchlist"}
+                              className={cn(
+                                "p-1 rounded transition-colors shrink-0",
+                                isPinned(topic.id)
+                                  ? "text-[#C28A35]"
+                                  : "text-[#CFD6DC] hover:text-[#C28A35]"
+                              )}
+                            >
+                              <Star
+                                className={cn(
+                                  "h-3.5 w-3.5",
+                                  isPinned(topic.id) && "fill-[#C28A35]"
+                                )}
+                              />
+                            </button>
+                            <span className="text-xs font-mono font-medium text-[#697586] tabular-nums w-6">
+                              {String(rank).padStart(2, "0")}
+                            </span>
+                          </div>
+                        </td>
+
+                        {/* Topic */}
+                        <td className="py-3 px-3 align-middle">
+                          <div className="space-y-0.5 max-w-[440px]">
+                            <div className="font-medium text-[#182433] group-hover:text-[#142B45] leading-snug">
+                              {topic.name}
+                            </div>
+                            <div className="flex items-center gap-1.5 text-[11px] text-[#697586] tabular-nums">
+                              <span>{topic.category}</span>
+                              <span>·</span>
+                              <span>{formatNumber(topic.posts_count)} posts</span>
+                            </div>
+                          </div>
+                        </td>
+
+                        {/* Popularity Score */}
+                        <td className="py-3 px-3 text-right align-middle font-mono tabular-nums whitespace-nowrap">
+                          <div className="inline-flex flex-col items-end gap-1">
+                            <div className="text-[13px] font-semibold text-[#182433]">
+                              {topic.popularity_score}
+                              <span className="text-[11px] font-normal text-[#697586]"> / 100</span>
+                            </div>
+                            <div className="h-1 w-14 rounded-full bg-[#E5E9ED] overflow-hidden">
+                              <div
+                                className="h-full bg-[#142B45]"
+                                style={{ width: `${Math.min(100, Math.max(0, topic.popularity_score))}%` }}
+                              />
+                            </div>
+                          </div>
+                        </td>
+
+                        {/* Growth Velocity */}
+                        <td className="py-3 px-3 text-right align-middle font-mono tabular-nums whitespace-nowrap">
+                          <span
+                            className={cn(
+                              "inline-flex items-center justify-end gap-0.5 text-[13px] font-medium",
+                              isPositiveGrowth ? "text-[#16865B]" : "text-[#D44D4D]"
+                            )}
+                          >
+                            {isPositiveGrowth ? (
+                              <ArrowUpRight className="h-3.5 w-3.5" />
+                            ) : (
+                              <ArrowDownRight className="h-3.5 w-3.5" />
+                            )}
+                            {formatPercentage(topic.engagement_growth_pct)}
+                          </span>
+                        </td>
+
+                        {/* Total Engagement */}
+                        <td className="py-3 px-3 text-right align-middle font-mono font-medium text-[#182433] tabular-nums whitespace-nowrap">
+                          {formatNumber(topic.total_engagement)}
+                        </td>
+
+                        {/* Platforms */}
+                        <td className="py-3 px-3 align-middle whitespace-nowrap">
+                          <div className="flex items-center gap-1">
+                            {topic.platforms.map((p) => (
+                              <span
+                                key={p}
+                                title={p}
+                                className="text-[11px] font-medium text-[#697586] border border-[#E5E9ED] bg-[#F5F7F8] px-1.5 py-0.5 rounded"
+                              >
+                                {getCompactPlatformLabel(p)}
+                              </span>
+                            ))}
+                          </div>
+                        </td>
+
+                        {/* Status */}
+                        <td className="py-3 px-3 align-middle whitespace-nowrap">
+                          <span className={cn("inline-flex items-center gap-1.5 text-xs font-medium", statusMeta.text)}>
+                            <span className={cn("h-1.5 w-1.5 rounded-full shrink-0", statusMeta.dot)} />
+                            {statusMeta.label}
+                          </span>
+                        </td>
+
+                        {/* Actions */}
+                        <td
+                          className="py-3 pl-3 pr-4 text-right align-middle whitespace-nowrap"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <div className="inline-flex items-center justify-end gap-1">
+                            <button
+                              type="button"
+                              onClick={() => setPreviewTopic(topic)}
+                              className="h-7 w-7 inline-flex items-center justify-center rounded border border-transparent text-[#697586] hover:text-[#182433] hover:bg-[#F5F7F8] hover:border-[#E5E9ED] transition-colors"
+                              title="Quick Forecast Preview"
+                            >
+                              <Eye className="h-3.5 w-3.5" />
+                            </button>
+                            <Link
+                              href={`/explorer?topic=${encodeURIComponent(topic.id)}`}
+                              className="h-7 px-2.5 inline-flex items-center rounded border border-[#E5E9ED] bg-white text-xs font-medium text-[#182433] hover:bg-[#F5F7F8] transition-colors"
+                            >
+                              Explore
+                            </Link>
+                            <Link
+                              href="/predictions"
+                              className="h-7 px-2.5 inline-flex items-center rounded border border-[#168C83]/30 bg-[#EEF6F6] text-xs font-medium text-[#168C83] hover:bg-[#168C83] hover:text-white transition-colors"
+                            >
+                              Predict
+                            </Link>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Pagination Footer */}
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[#E5E9ED] bg-[#F5F7F8]/60 px-4 py-2.5 text-xs">
+              <div className="text-[#697586] font-medium tabular-nums">
+                {showAll ? (
+                  <>Showing all {filteredTopics.length} trends</>
+                ) : (
+                  <>
+                    Showing {(currentPage - 1) * pageSize + 1}–
+                    {Math.min(currentPage * pageSize, filteredTopics.length)} of{" "}
+                    {filteredTopics.length} trends
+                  </>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setShowAll(!showAll)}
+                  className="h-7 text-xs font-medium"
+                >
+                  {showAll ? `Paginate (${pageSize}/page)` : `Show All (${filteredTopics.length})`}
+                </Button>
+
+                {!showAll && totalPages > 1 && (
+                  <div className="flex items-center gap-1">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={currentPage === 1}
+                      onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                      className="h-7 px-2"
+                    >
+                      <ChevronLeft className="h-3.5 w-3.5" />
+                    </Button>
+                    <span className="px-2 font-medium text-[#182433] tabular-nums">
+                      Page {currentPage} / {totalPages}
+                    </span>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={currentPage === totalPages}
+                      onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                      className="h-7 px-2"
+                    >
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* Quick-Click Trend Detail Slide-Over Drawer */}
       {previewTopic && (
         <div className="fixed inset-0 z-50 flex justify-end">
           <div
-            className="fixed inset-0 bg-slate-900/30 backdrop-blur-[1px] transition-opacity"
+            className="fixed inset-0 bg-[#142B45]/30 transition-opacity"
             onClick={() => setPreviewTopic(null)}
           />
-          <aside className="relative z-10 flex h-full w-full max-w-md flex-col bg-white border-l border-slate-200 shadow-2xl animate-in fade-in">
-            <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-6 py-5 bg-gradient-to-r from-sky-50 to-white">
+          <aside className="relative z-10 flex h-full w-full max-w-md flex-col bg-white border-l border-[#E5E9ED] shadow-lg">
+            <div className="flex items-start justify-between gap-3 border-b border-[#E5E9ED] px-5 py-4 bg-[#F5F7F8]/50">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <Badge variant={previewTopic.trend_status}>
-                    {previewTopic.trend_status.toUpperCase()}
-                  </Badge>
-                  <span className="text-[11px] font-bold text-slate-600">
+                  <span
+                    className={cn(
+                      "inline-flex items-center gap-1.5 text-xs font-medium",
+                      getStatusMeta(previewTopic.trend_status).text
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "h-1.5 w-1.5 rounded-full",
+                        getStatusMeta(previewTopic.trend_status).dot
+                      )}
+                    />
+                    {getStatusMeta(previewTopic.trend_status).label}
+                  </span>
+                  <span className="text-[#CFD6DC]">·</span>
+                  <span className="text-xs font-medium text-[#697586]">
                     {previewTopic.category}
                   </span>
                 </div>
-                <h2 className="text-base font-bold text-slate-900 leading-snug">
+                <h2 className="text-base font-semibold text-[#182433] leading-snug">
                   {previewTopic.name}
                 </h2>
               </div>
               <button
                 onClick={() => setPreviewTopic(null)}
-                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+                className="rounded-md p-1.5 text-[#697586] hover:bg-[#E5E9ED]/60 hover:text-[#182433] transition-colors"
                 title="Close Preview (Esc)"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-6 space-y-5">
+            <div className="flex-1 overflow-y-auto p-5 space-y-4">
               {/* Key Metrics */}
               <div className="grid grid-cols-3 gap-2.5">
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <span className="text-[10px] font-bold uppercase text-slate-500 block">
+                <div className="rounded-md border border-[#E5E9ED] bg-[#F5F7F8]/60 p-3">
+                  <span className="text-[11px] font-medium text-[#697586] block">
                     Popularity
                   </span>
-                  <span className="text-lg font-extrabold text-sky-700 tabular-nums">
+                  <span className="text-lg font-mono font-semibold text-[#182433] tabular-nums">
                     {previewTopic.popularity_score}
                   </span>
-                  <span className="text-[10px] text-slate-500 font-semibold">/100</span>
+                  <span className="text-[11px] font-mono text-[#697586]"> /100</span>
                 </div>
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <span className="text-[10px] font-bold uppercase text-slate-500 block">
+                <div className="rounded-md border border-[#E5E9ED] bg-[#F5F7F8]/60 p-3">
+                  <span className="text-[11px] font-medium text-[#697586] block">
                     Growth
                   </span>
                   <span
-                    className={`text-lg font-extrabold tabular-nums ${
+                    className={cn(
+                      "text-lg font-mono font-semibold tabular-nums",
                       previewTopic.engagement_growth_pct >= 0
-                        ? "text-emerald-700"
-                        : "text-rose-700"
-                    }`}
+                        ? "text-[#16865B]"
+                        : "text-[#D44D4D]"
+                    )}
                   >
                     {formatPercentage(previewTopic.engagement_growth_pct)}
                   </span>
                 </div>
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <span className="text-[10px] font-bold uppercase text-slate-500 block">
+                <div className="rounded-md border border-[#E5E9ED] bg-[#F5F7F8]/60 p-3">
+                  <span className="text-[11px] font-medium text-[#697586] block">
                     Engagement
                   </span>
-                  <span className="text-lg font-extrabold text-slate-900 tabular-nums">
+                  <span className="text-lg font-mono font-semibold text-[#182433] tabular-nums">
                     {formatNumber(previewTopic.total_engagement)}
                   </span>
                 </div>
               </div>
 
               {/* 4-Week Mini Trajectory */}
-              <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2">
-                <span className="text-xs font-bold text-slate-800 block">
+              <div className="rounded-md border border-[#E5E9ED] bg-white p-4 space-y-2">
+                <span className="text-xs font-semibold text-[#182433] block">
                   4-Week Popularity Trajectory
                 </span>
                 <div className="h-44 w-full">
@@ -695,25 +766,25 @@ export default function TrendingTopicsPage() {
                       data={getPreviewHistory(previewTopic)}
                       margin={{ top: 6, right: 8, left: -24, bottom: 0 }}
                     >
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                      <XAxis dataKey="date" stroke="#64748b" fontSize={10} tickLine={false} />
-                      <YAxis stroke="#64748b" fontSize={10} domain={[0, 100]} tickLine={false} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E5E9ED" vertical={false} />
+                      <XAxis dataKey="date" stroke="#697586" fontSize={10} tickLine={false} />
+                      <YAxis stroke="#697586" fontSize={10} domain={[0, 100]} tickLine={false} />
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: "#ffffff",
-                          borderColor: "#e2e8f0",
-                          borderRadius: "8px",
+                          backgroundColor: "#FFFFFF",
+                          borderColor: "#E5E9ED",
+                          borderRadius: "6px",
                           fontSize: "11px",
-                          color: "#0f172a",
+                          color: "#182433",
                         }}
                       />
                       <Area
                         type="monotone"
                         dataKey="popularity"
-                        stroke="#0284c7"
-                        strokeWidth={2.5}
-                        fill="#0284c7"
-                        fillOpacity={0.18}
+                        stroke="#168C83"
+                        strokeWidth={2}
+                        fill="#168C83"
+                        fillOpacity={0.14}
                       />
                     </AreaChart>
                   </ResponsiveContainer>
@@ -722,34 +793,34 @@ export default function TrendingTopicsPage() {
 
               {/* Platforms & Sentiment */}
               <div className="space-y-2">
-                <span className="text-xs font-bold text-slate-800 block">
+                <span className="text-xs font-semibold text-[#182433] block">
                   Active Platforms & Sentiment
                 </span>
                 <div className="flex flex-wrap items-center gap-1.5">
                   {previewTopic.platforms.map((p) => (
                     <span
                       key={p}
-                      className={`text-xs px-2.5 py-0.5 rounded-full font-semibold border ${getPlatformBadgeClass(p)}`}
+                      className="text-xs px-2 py-0.5 rounded border border-[#E5E9ED] bg-[#F5F7F8] font-medium text-[#182433]"
                     >
                       {p}
                     </span>
                   ))}
-                  <Badge variant={previewTopic.sentiment}>
+                  <span className="text-xs px-2 py-0.5 rounded border border-[#E5E9ED] bg-white font-medium text-[#697586] capitalize">
                     Sentiment: {previewTopic.sentiment}
-                  </Badge>
+                  </span>
                 </div>
               </div>
 
               {/* Keywords */}
               <div className="space-y-2">
-                <span className="text-xs font-bold text-slate-800 block">
+                <span className="text-xs font-semibold text-[#182433] block">
                   Related Hashtags & Keywords
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {previewTopic.keywords.map((kw) => (
                     <span
                       key={kw}
-                      className="text-[11px] px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold border border-slate-200"
+                      className="text-[11px] px-2 py-0.5 rounded bg-[#F5F7F8] text-[#182433] font-medium border border-[#E5E9ED]"
                     >
                       #{kw}
                     </span>
@@ -758,19 +829,19 @@ export default function TrendingTopicsPage() {
               </div>
             </div>
 
-            <div className="border-t border-slate-200 bg-slate-50 px-6 py-4 flex items-center gap-2.5">
+            <div className="border-t border-[#E5E9ED] bg-[#F5F7F8]/60 px-5 py-3.5 flex items-center gap-2.5">
               <Link
                 href={`/explorer?topic=${encodeURIComponent(previewTopic.id)}`}
                 className="flex-1"
               >
-                <Button variant="outline" size="sm" className="w-full font-bold">
-                  <Compass className="h-4 w-4 mr-1.5 text-sky-600" />
+                <Button variant="outline" size="sm" className="w-full font-medium">
+                  <Compass className="h-3.5 w-3.5 mr-1.5 text-[#168C83]" />
                   Open in Explorer
                 </Button>
               </Link>
               <Link href="/predictions" className="flex-1">
-                <Button size="sm" className="w-full font-bold">
-                  <BrainCircuit className="h-4 w-4 mr-1.5" />
+                <Button size="sm" className="w-full font-medium">
+                  <BrainCircuit className="h-3.5 w-3.5 mr-1.5" />
                   Full ML Forecast
                 </Button>
               </Link>

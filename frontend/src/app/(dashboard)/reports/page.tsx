@@ -41,7 +41,7 @@ export default function ReportsPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Predictive Analytics & Research Reports"
         description="Compile and export structured trend evaluation briefings, ML forecast summaries, and Taglish sentiment audits in PDF or CSV formats."

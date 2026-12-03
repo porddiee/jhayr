@@ -76,9 +76,9 @@ function ProgressBarInner() {
   if (!visible) return null;
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-50 h-[3px] bg-sky-100/60 pointer-events-none">
+    <div className="fixed top-0 left-0 right-0 z-50 h-[2px] bg-transparent pointer-events-none">
       <div
-        className="h-full bg-gradient-to-r from-sky-400 via-sky-500 to-blue-600 shadow-[0_0_10px_rgba(2,132,199,0.75)] transition-all duration-200 ease-out"
+        className="h-full bg-[#168C83] transition-all duration-200 ease-out"
         style={{ width: `${progress}%` }}
       />
     </div>

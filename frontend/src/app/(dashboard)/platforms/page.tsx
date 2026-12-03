@@ -33,7 +33,7 @@ export default function PlatformAnalyticsPage() {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Philippine Cross-Platform Analytics"
         description="Benchmark engagement dynamics, volume distributions, and audience sentiment across Facebook, TikTok, and Instagram in the Philippines."
@@ -97,7 +97,7 @@ export default function PlatformAnalyticsPage() {
       </Card>
 
       {/* Individual Platform Breakdown Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {activePlatforms.map((plat) => (
           <Card key={plat.platform} className="space-y-4">
             <CardHeader className="pb-2">

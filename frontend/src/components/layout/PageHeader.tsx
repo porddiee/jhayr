@@ -1,10 +1,11 @@
 import React from "react";
-import { Badge } from "../ui/Badge";
+import { cn } from "@/lib/utils";
 
 interface PageHeaderProps {
   title: string;
   description: string;
   badge?: string;
+  badgeTone?: "live" | "warning" | "neutral";
   children?: React.ReactNode;
 }
 
@@ -12,28 +13,37 @@ export function PageHeader({
   title,
   description,
   badge,
+  badgeTone = "neutral",
   children,
 }: PageHeaderProps) {
   return (
-    <div className="flex flex-col gap-4 pb-6 md:flex-row md:items-center md:justify-between border-b border-slate-200 mb-6">
+    <div className="flex flex-col gap-3 pb-4 mb-4 border-b border-[#E5E9ED] lg:flex-row lg:items-end lg:justify-between">
       <div className="space-y-1">
-        <div className="flex items-center gap-2.5">
-          <h1 className="text-xl md:text-2xl font-bold tracking-tight text-slate-900">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h1 className="text-xl font-semibold tracking-tight text-[#182433]">
             {title}
           </h1>
           {badge && (
-            <Badge variant="azure">
+            <span className="inline-flex items-center gap-1.5 rounded border border-[#E5E9ED] bg-white px-2 py-0.5 text-[11px] font-medium text-[#697586] tabular-nums">
+              <span
+                className={cn(
+                  "h-1.5 w-1.5 rounded-full",
+                  badgeTone === "live" && "bg-[#168C83]",
+                  badgeTone === "warning" && "bg-[#C28A35]",
+                  badgeTone === "neutral" && "bg-[#697586]"
+                )}
+              />
               {badge}
-            </Badge>
+            </span>
           )}
         </div>
-        <p className="text-xs md:text-sm text-slate-600 font-medium max-w-3xl">
+        <p className="text-[13px] text-[#697586] max-w-2xl leading-relaxed">
           {description}
         </p>
       </div>
 
       {children && (
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           {children}
         </div>
       )}
