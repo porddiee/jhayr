@@ -14,7 +14,7 @@ import {
 } from "./mockData";
 import { TopicMetric, PredictionMetric, SentimentAnalysisResult, TopicCluster, PlatformAnalytics, DataSource, ImportHistory, ReportItem } from "@/types";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 async function fetchWithFallback<T>(endpoint: string, fallbackData: T): Promise<T> {
   try {
@@ -113,7 +113,7 @@ export const api = {
     negative_words: string[];
   }> {
     try {
-      const res = await fetch("http://localhost:8000/api/v1/sentiment/analyze", {
+      const res = await fetch(`${API_BASE_URL}/api/v1/sentiment/analyze`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text }),
@@ -147,7 +147,7 @@ export const api = {
     limitations: Record<string, string>;
   }> {
     try {
-      const res = await fetch("http://localhost:8000/api/v1/topics/discover", {
+      const res = await fetch(`${API_BASE_URL}/api/v1/topics/discover`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ k_clusters }),

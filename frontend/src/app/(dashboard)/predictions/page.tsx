@@ -16,7 +16,7 @@ import { Select } from "@/components/ui/Select";
 import { ToastNotification } from "@/components/ui/ToastNotification";
 import { BackendOfflineBanner } from "@/components/ui/BackendOfflineBanner";
 import { CountUp } from "@/components/ui/CountUp";
-import { api } from "@/services/api";
+import { api, API_BASE_URL } from "@/services/api";
 import { MOCK_PREDICTIONS } from "@/services/mockData";
 import { PredictionMetric } from "@/types";
 import { formatNumber, formatPercentage, cn } from "@/lib/utils";
@@ -74,7 +74,7 @@ export default function PredictionsPage() {
     setIsRetraining(true);
     setTrainNotice(null);
     try {
-      const res = await fetch("http://localhost:8000/api/v1/predictions/train", {
+      const res = await fetch(`${API_BASE_URL}/api/v1/predictions/train`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ model_type: "RandomForest", horizon_days: 30 }),

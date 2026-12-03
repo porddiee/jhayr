@@ -13,6 +13,7 @@ import { PageHeader, SampleDataBanner } from "@/components/layout/PageHeader";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { API_BASE_URL } from "@/services/api";
 
 export default function SettingsPage() {
   const [profile, setProfile] = useState({
@@ -206,7 +207,7 @@ export default function SettingsPage() {
             <div className="flex items-center justify-between pt-3 border-t border-slate-200">
               <div className="flex items-center gap-2 text-xs text-slate-600 font-medium">
                 <Server className="h-4 w-4 text-emerald-600" />
-                <span>Backend REST Endpoint: http://localhost:8000 (FastAPI connected)</span>
+                <span>Backend REST Endpoint: {API_BASE_URL} (FastAPI)</span>
               </div>
               <Button type="submit" size="sm">
                 <Save className="h-4 w-4" />

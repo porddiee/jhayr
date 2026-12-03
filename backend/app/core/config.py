@@ -12,6 +12,8 @@ class Settings(BaseSettings):
         "http://localhost:3000",
         "http://127.0.0.1:3000",
         "http://localhost:8000",
+        "https://frontend-snowy-nine-30.vercel.app",
+        "https://frontend-hmnp38d5e-melanie-8585.vercel.app",
     ]
     
     # Supabase PostgreSQL Configuration

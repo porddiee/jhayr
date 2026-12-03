@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
 import { MOCK_DATA_SOURCES, MOCK_IMPORT_HISTORY } from "@/services/mockData";
+import { API_BASE_URL } from "@/services/api";
 import { formatNumber } from "@/lib/utils";
 
 interface PreviewRow {
@@ -88,7 +89,7 @@ export default function DataSourcesPage() {
       if (selectedFile) {
         const formData = new FormData();
         formData.append("file", selectedFile);
-        const res = await fetch("http://localhost:8000/api/v1/datasets/upload", {
+        const res = await fetch(`${API_BASE_URL}/api/v1/datasets/upload`, {
           method: "POST",
           body: formData,
         });
